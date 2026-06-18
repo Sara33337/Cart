@@ -16,6 +16,7 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   final ScrollController _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
@@ -24,14 +25,21 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll); 
     _scrollController.dispose();
     super.dispose();
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 50) {
-      context.read<CartCubit>().fetchNextPage();
+    final cubitState = context.read<CartCubit>().state;
+    
+    if (cubitState is CartLoaded) {
+      if (cubitState.isLoadingMore) return;
+
+      if (_scrollController.position.pixels > 100 &&
+          _scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 80) {
+        context.read<CartCubit>().fetchNextPage();
+      }
     }
   }
 
@@ -91,42 +99,42 @@ class _CartScreenState extends State<CartScreen> {
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    SizedBox(height: 10.h),
+                  ),
+                ),
+                SizedBox(height: 10.h),
 
-                    Expanded(
-                      child: state.filteredCarts.isEmpty
-                          ? const Center(
-                              child: Text("No items match your search"),
-                            )
-                          : ListView.builder(
-                              controller: _scrollController,
-                              itemCount:
-                                  state.filteredCarts.length +
-                                  (state.isLoadingMore ? 1 : 0),
-                              itemBuilder: (context, index) {
-                                if (index == state.filteredCarts.length) {
-                                  return Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: 16.h,
-                                    ),
-                                    child: const Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  );
-                                }
-                                return CartList(
-                                  cart: state.filteredCarts[index],
-                                  onProductAddedOrRemoved: (product) {
-                                    context
-                                        .read<CartCubit>()
-                                        .toggleProductStatus(product);
-                                  },
-                                  expanded: index == 0,
-                                );
+                Expanded(
+                  child: state.filteredCarts.isEmpty
+                      ? const Center(
+                          child: Text("No items match your search"),
+                        )
+                      : ListView.builder(
+                          controller: _scrollController,
+                          itemCount:
+                              state.filteredCarts.length +
+                              (state.isLoadingMore ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index == state.filteredCarts.length) {
+                              return Padding(
+                                padding: EdgeInsets.symmetric(
+                                  vertical: 16.h,
+                                ),
+                                child: const Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              );
+                            }
+                            return CartList(
+                              cart: state.filteredCarts[index],
+                              onProductAddedOrRemoved: (product) {
+                                context
+                                    .read<CartCubit>()
+                                    .toggleProductStatus(product);
                               },
-                            ),
+                              expanded: index == 0,
+                            );
+                          },
+                        ),
                     ),
                   ],
                 ),

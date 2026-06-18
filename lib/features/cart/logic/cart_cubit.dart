@@ -3,7 +3,6 @@ import 'package:cart/features/cart/logic/cart_states.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../data/models/CartModel.dart';
 
-
 class CartCubit extends Cubit<CartState> {
   final CartApiService _apiService;
   
@@ -11,19 +10,20 @@ class CartCubit extends Cubit<CartState> {
   final List<CartProducts> _addedProducts = [];
   String _currentSearchQuery = '';
 
-  final int _limit = 5; 
+  final int _limit = 20; 
+  final int _nextPageLimit = 10; 
   int _currentSkip = 0; 
   int _totalCartsCount = 0; 
   bool _isFetchingNextPage = false; 
 
   CartCubit(this._apiService) : super(CartInitial());
-
   Future<void> fetchCarts() async {
     _currentSkip = 0; 
     _allCarts.clear();
     emit(CartLoading());
 
     try {
+      // الـ skip هنا قيمته 0، السيرفر هيرجع العناصر من 1 إلى 20
       final response = await _apiService.getCarts(limit: _limit, skip: _currentSkip);
       _allCarts = response.carts;
       _totalCartsCount = response.total; 
@@ -34,16 +34,13 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
-  /// جلب الصفحة التالية (Pagination Load)
   Future<void> fetchNextPage() async {
-    // شروط الحماية: لا تحمل إذا كنا نبحث، أو إذا كنا نحمل بالفعل، أو إذا وصلنا لنهاية البيانات بالسيرفر
     if (_currentSearchQuery.isNotEmpty || _isFetchingNextPage || _allCarts.length >= _totalCartsCount) {
       return;
     }
 
     _isFetchingNextPage = true;
     
-    // إرسال حالة النجاح مع تشغيل مؤشر التحميل السفلي (isLoadingMore = true)
     if (state is CartLoaded) {
       final currentState = state as CartLoaded;
       emit(CartLoaded(
@@ -51,24 +48,25 @@ class CartCubit extends Cubit<CartState> {
         filteredCarts: currentState.filteredCarts,
         addedProducts: currentState.addedProducts,
         searchQuery: currentState.searchQuery,
-        isLoadingMore: true, // تفعيل المؤشر الصغير في الأسفل
+        isLoadingMore: true, 
       ));
     }
 
     try {
-      // زيادة الـ skip لجلب الصفحة التالية
-      _currentSkip += _limit;
+      if (_currentSkip == 0) {
+        _currentSkip = _limit; 
+      } else {
+        _currentSkip += _nextPageLimit;
+      }
 
-      final response = await _apiService.getCarts(limit: _limit, skip: _currentSkip);
-      
-      // دمج البيانات الجديدة مع البيانات القديمة في الـ List
+      final response = await _apiService.getCarts(limit: _nextPageLimit, skip: _currentSkip);
+    
       _allCarts.addAll(response.carts);
 
       _isFetchingNextPage = false;
-      _emitSuccessState(); // إرسال الحالة الجديدة وإخفاء الـ Loading السفلي تلقائياً
+      _emitSuccessState();
     } catch (e) {
       _isFetchingNextPage = false;
-      // في حالة فشل صفحة إضافية، نلغي الـ loading السفلي فقط دون تدمير الشاشة
       _emitSuccessState();
     }
   }
@@ -112,7 +110,7 @@ class CartCubit extends Cubit<CartState> {
       filteredCarts: filtered,
       addedProducts: List.from(_addedProducts),
       searchQuery: _currentSearchQuery,
-      isLoadingMore: false, // دائماً false عند انتهاء الأكشن السليم
+      isLoadingMore: false, 
     ));
   }
 }
