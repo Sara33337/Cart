@@ -1,12 +1,13 @@
 import 'package:cart/core/colors/AppColors.dart';
-import 'package:cart/features/cart/data/models/CartModel.dart';
-import 'package:cart/features/cart/presentation/components/Product.dart';
+import 'package:cart/features/cart/domain/entities/cart.dart';
+import 'package:cart/features/cart/domain/entities/cart_product.dart';
+import 'package:cart/features/cart/presentation/widgets/Product.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 class CartList extends StatelessWidget {
-  final CartModel cart;
+  final Carts cart;
   final Function(CartProducts) onProductAddedOrRemoved;
   final bool expanded;
 
@@ -20,18 +21,28 @@ class CartList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.all(20.r), 
+      padding: EdgeInsets.all(12.r),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10.r),
+          borderRadius: BorderRadius.circular(18.r),
           color: AppColors.primaryColor,
         ),
         child: ExpansionTile(
+          showTrailingIcon: true,
+          shape: RoundedRectangleBorder(
+            side: BorderSide.none,
+            borderRadius: BorderRadius.circular(18.r),
+          ),
+          collapsedShape: RoundedRectangleBorder(
+            side: BorderSide.none,
+            borderRadius: BorderRadius.circular(18.r),
+          ),
+          minTileHeight: 50.h,
           title: Text(
             'Cart ${cart.cartId}',
-            style: TextStyle(fontSize: 13.sp),
+            style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w500),
           ),
-          trailing: Icon(Icons.arrow_drop_down, size: 24.r),
+          trailing:  Icon(Icons.arrow_drop_down_rounded, size: 24.r),
           initiallyExpanded: expanded,
           children: [
             Column(
@@ -48,4 +59,3 @@ class CartList extends StatelessWidget {
     );
   }
 }
-

@@ -1,5 +1,7 @@
-import 'package:cart/features/cart/data/models/CartModel.dart';
-import 'package:cart/features/cart/logic/cart_cubit.dart';
+
+import 'package:cart/core/colors/AppColors.dart';
+import 'package:cart/features/cart/domain/entities/cart_product.dart';
+import 'package:cart/features/cart/presentation/bloc/add_delete_product/add_delete_product_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -20,13 +22,13 @@ class AddedProduct extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 28.r,
-              backgroundColor: Colors.grey[200],
+              backgroundColor: AppColors.grayColor,
               backgroundImage: NetworkImage(product.thumbnail),
             ),
-            SizedBox(height: 4.h),
+            SizedBox(height: 5.h),
             Text(
               "Price: ${product.price.toInt()}\$",
-              style: TextStyle(fontSize: 12.sp, color: Colors.grey[700]),
+              style: TextStyle(fontSize: 13.sp, color: Colors.black , fontWeight: FontWeight.w500),
             ),
           ],
         ),
@@ -36,7 +38,7 @@ class AddedProduct extends StatelessWidget {
           top: 0,
           child: GestureDetector(
             onTap: () {
-              context.read<CartCubit>().toggleProductStatus(product);
+              context.read<AddDeleteProductCubit>().toggleProduct(product);
             },
             child: CircleAvatar(
               radius: 8.r,
