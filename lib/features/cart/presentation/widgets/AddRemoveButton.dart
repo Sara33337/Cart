@@ -1,5 +1,5 @@
 import 'package:cart/core/colors/AppColors.dart';
-import 'package:cart/features/cart/data/models/CartModel.dart';
+import 'package:cart/features/cart/domain/entities/cart_product.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
@@ -20,10 +20,10 @@ class Button extends StatelessWidget {
     return GestureDetector(
       onTap: () => onTapAction(product),
       child: Container(
-        width: 80.w,
+        width: 60.w,
         height: 30.h,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12.r),
+          borderRadius: BorderRadius.circular(13.r),
     
           color: isRemoveMode ? AppColors.removeColor : AppColors.addColor,
         ),
